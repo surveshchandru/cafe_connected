@@ -1,0 +1,4 @@
+[build]
+  # The static site (menu + kitchen display) lives in the web/ folder
+  publish = "web"
+  command = ""
