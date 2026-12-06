@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data"]
+  voice:
+    build: .
+    command: python voice-agent/agent.py start
+    env_file: .env
+    environment: { BACKEND_URL: "http://api:8000" }

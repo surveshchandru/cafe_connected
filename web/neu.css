@@ -1,0 +1,339 @@
+/* Connected Cafe — Warm Neomorphism (Soft UI) Design System */
+:root {
+  --bg: #ede7dd;
+  --bg-elev: #f2ece3;
+  --fg: #2b2018;
+  --muted: #766658;
+  --ac: #c25924;
+  --ac-2: #d97236;
+  --ac-fg: #ffffff;
+  --veg: #238647;
+  --nonveg: #c83b33;
+  --warn: #d48216;
+  --ok: #238647;
+  --danger: #c83b33;
+  --hairline: rgba(255, 255, 255, 0.55);
+  --sh-dark: rgba(176, 164, 147, 0.58);
+  --sh-light: rgba(255, 255, 255, 0.88);
+  --sh-out: 7px 7px 15px var(--sh-dark), -7px -7px 15px var(--sh-light);
+  --sh-out-sm: 4px 4px 9px var(--sh-dark), -4px -4px 9px var(--sh-light);
+  --sh-in: inset 4px 4px 9px var(--sh-dark), inset -4px -4px 9px var(--sh-light);
+  --sh-in-sm: inset 2px 2px 5px var(--sh-dark), inset -2px -2px 5px var(--sh-light);
+  --radius: 20px;
+  --radius-sm: 13px;
+  --backdrop: rgba(43, 32, 24, 0.38);
+  --font: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #201a16;
+    --bg-elev: #261f1a;
+    --fg: #f4ebe1;
+    --muted: #a69586;
+    --ac: #e27c44;
+    --ac-2: #f0925c;
+    --ac-fg: #1d140f;
+    --veg: #48b870;
+    --nonveg: #eb5d54;
+    --warn: #f0a33a;
+    --ok: #48b870;
+    --danger: #eb5d54;
+    --hairline: rgba(255, 255, 255, 0.055);
+    --sh-dark: rgba(10, 7, 5, 0.78);
+    --sh-light: rgba(54, 43, 36, 0.62);
+    --backdrop: rgba(8, 6, 4, 0.65);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #201a16;
+  --bg-elev: #261f1a;
+  --fg: #f4ebe1;
+  --muted: #a69586;
+  --ac: #e27c44;
+  --ac-2: #f0925c;
+  --ac-fg: #1d140f;
+  --veg: #48b870;
+  --nonveg: #eb5d54;
+  --warn: #f0a33a;
+  --ok: #48b870;
+  --danger: #eb5d54;
+  --hairline: rgba(255, 255, 255, 0.055);
+  --sh-dark: rgba(10, 7, 5, 0.78);
+  --sh-light: rgba(54, 43, 36, 0.62);
+  --backdrop: rgba(8, 6, 4, 0.65);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Surfaces */
+.neu-out {
+  background: var(--bg);
+  border-radius: var(--radius);
+  box-shadow: var(--sh-out);
+  border: 1px solid var(--hairline);
+}
+
+.neu-out-sm {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--sh-out-sm);
+  border: 1px solid var(--hairline);
+}
+
+.neu-in {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--sh-in);
+  border: 1px solid transparent;
+}
+
+.neu-in-sm {
+  background: var(--bg);
+  border-radius: 11px;
+  box-shadow: var(--sh-in-sm);
+  border: 1px solid transparent;
+}
+
+/* Buttons & Interactive Controls */
+.neu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--sh-out-sm);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+.neu-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.neu-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--sh-in-sm);
+}
+
+.neu-btn:focus-visible,
+.neu-input:focus-visible,
+.neu-select:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+
+.neu-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.neu-btn-primary {
+  background: linear-gradient(145deg, var(--ac-2), var(--ac));
+  color: var(--ac-fg);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 4px 4px 12px var(--sh-dark), -3px -3px 10px var(--sh-light), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+
+.neu-btn-primary:active:not(:disabled) {
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.28), 1px 1px 4px var(--sh-dark);
+}
+
+.neu-btn-danger {
+  color: var(--danger);
+}
+
+.neu-btn-ok {
+  color: var(--ok);
+}
+
+.neu-icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.neu-input, .neu-select {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--sh-in-sm);
+  padding: 9px 13px;
+  transition: box-shadow 0.15s ease;
+}
+
+.neu-select {
+  box-shadow: var(--sh-out-sm);
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.neu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--sh-out-sm);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.neu-chip.active {
+  color: var(--ac);
+  box-shadow: var(--sh-in-sm);
+  border-color: transparent;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--sh-in-sm);
+}
+
+.badge-ok { color: var(--ok); }
+.badge-warn { color: var(--warn); }
+.badge-danger { color: var(--danger); }
+.badge-muted { color: var(--muted); }
+
+/* FSSAI Veg / Non-Veg Symbol */
+.diet-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.6px solid var(--veg);
+  flex-shrink: 0;
+}
+.diet-mark::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--veg);
+}
+.diet-mark.nonveg {
+  border-color: var(--nonveg);
+}
+.diet-mark.nonveg::after {
+  background: var(--nonveg);
+  border-radius: 1px;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid var(--nonveg);
+}
+
+/* Neomorphic Toggle Switch */
+.neu-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.neu-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+.neu-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--sh-in-sm);
+  transition: background 0.2s ease;
+}
+.neu-switch-thumb {
+  position: absolute;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: var(--sh-out-sm);
+  border: 1px solid var(--hairline);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+.neu-switch input:checked ~ .neu-switch-track {
+  background: linear-gradient(145deg, var(--ac-2), var(--ac));
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.25);
+}
+.neu-switch input:checked ~ .neu-switch-thumb {
+  transform: translateX(22px);
+  background: #fff;
+}
+
+/* Animations */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  70% { transform: scale(1.28); opacity: 0; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes eq-bar {
+  0%, 100% { height: 6px; }
+  50% { height: 20px; }
+}
+
+.muted { color: var(--muted); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

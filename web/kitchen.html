@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kitchen · Connected Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/neu.css">
+  <style>
+    body { min-height: 100dvh; padding: 16px; }
+    .shell { max-width: 1220px; margin: 0 auto; }
+
+    #login { display: none; max-width: 400px; margin: 72px auto; padding: 28px 24px; text-align: center; }
+    #login h2 { margin: 0 0 6px; font-weight: 800; }
+    .login-form { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+
+    .topbar {
+      padding: 14px 18px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; }
+    .brand-group h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .ws-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; box-shadow: var(--sh-in-sm); color: var(--muted);
+    }
+    .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .ws-pill.live { color: var(--ok); }
+    .ws-pill.live .ws-dot { background: var(--ok); }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    /* Staff Help Alerts */
+    #helpAlerts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .help-banner {
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-left: 5px solid var(--ac);
+    }
+
+    /* Toolbar */
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .tabs { display: inline-flex; gap: 6px; padding: 5px; border-radius: 16px; box-shadow: var(--sh-in-sm); flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 12px; border: 0; background: transparent;
+      color: var(--muted); font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--ac); box-shadow: var(--sh-out-sm); }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Order Grid & Tickets */
+    .order-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .ticket {
+      position: relative; padding: 16px 16px 15px 20px;
+      display: flex; flex-direction: column; gap: 12px; overflow: hidden;
+    }
+    .ticket.voice {
+      border: 1.5px solid var(--ac);
+      box-shadow: 0 0 0 3px rgba(194, 89, 36, 0.14), var(--sh-out);
+    }
+    .ticket::before {
+      content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+      width: 5px; border-radius: 0 6px 6px 0; background: var(--muted);
+    }
+    .ticket.NEW::before { background: var(--danger); }
+    .ticket.PREPARING::before { background: var(--warn); }
+    .ticket.READY::before { background: var(--ok); }
+
+    .ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ticket-id { font-size: 16.5px; font-weight: 800; }
+    .ticket-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .badge-voice { color: var(--ac); border: 1px solid rgba(194, 89, 36, 0.35); }
+
+    .ticket-items { padding: 10px 12px; margin: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .ticket-items li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+    .item-note { display: block; font-size: 12px; color: var(--ac); font-weight: 600; }
+
+    .ticket-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .ticket-actions .neu-btn { flex: 1; padding: 9px 12px; font-size: 13.5px; }
+
+    /* Menu Admin */
+    .menu-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .menu-row-card { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .admin-dish-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .admin-thumb { width: 52px; height: 52px; border-radius: 13px; padding: 3px; flex-shrink: 0; box-shadow: var(--sh-in-sm); display: grid; place-items: center; overflow: hidden; }
+    .admin-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
+    .price-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    .price-edit input[type="number"] { width: 74px; padding: 5px 8px; font-size: 13px; font-weight: 700; }
+    .price-edit input[type="text"] { width: 145px; padding: 5px 8px; font-size: 12px; }
+
+    /* QR Grid */
+    .qr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .qr-card { padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .qr-frame { padding: 10px; border-radius: 14px; background: #fff; box-shadow: var(--sh-in-sm); }
+    .qr-frame img { display: block; width: 148px; height: 148px; }
+
+    /* Call Logs Table */
+    .calls-card { padding: 14px 16px; overflow-x: auto; }
+    table.calls-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.calls-tbl th, table.calls-tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--hairline); }
+    table.calls-tbl th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .empty-board { padding: 40px 20px; text-align: center; }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      .topbar, .toolbar, .qr-header, .no-print, #login, #helpAlerts { display: none !important; }
+      .qr-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section id="login" class="neu-out">
+      <div class="brand-icon neu-out-sm" style="margin:0 auto 12px">🍳</div>
+      <h2>Kitchen &amp; Admin</h2>
+      <p class="muted" style="margin:0">Enter your staff admin key to open the live order board.</p>
+      <form class="login-form" onsubmit="event.preventDefault();go()">
+        <input id="k" class="neu-input" type="password" placeholder="Admin key" autocomplete="current-password">
+        <div id="loginErr" class="muted" style="color:var(--danger);font-size:13px;display:none"></div>
+        <button class="neu-btn neu-btn-primary" type="submit">Unlock Board</button>
+      </form>
+    </section>
+
+    <div id="app" style="display:none">
+      <header class="topbar neu-out">
+        <div class="brand-group">
+          <div class="brand-icon neu-out-sm" aria-hidden="true">🍳</div>
+          <div>
+            <h1>Kitchen Display</h1>
+            <span id="wsStatus" class="ws-pill"><span class="ws-dot"></span>Connecting…</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="soundBtn" class="neu-btn" type="button" title="Toggle alert sound">🔊 Sound On</button>
+          <button id="themeBtn" class="neu-btn neu-icon-btn" type="button" title="Toggle theme">◐</button>
+          <button class="neu-btn" type="button" onclick="load();adm()">↻ Refresh</button>
+          <button class="neu-btn neu-btn-danger" type="button" onclick="logout()">Lock</button>
+        </div>
+      </header>
+
+      <div id="helpAlerts"></div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" id="tabOrders" type="button" onclick="setTab('orders')">Orders</button>
+          <button class="tab-btn" id="tabMenu" type="button" onclick="setTab('menu')">Menu &amp; Prices</button>
+          <button class="tab-btn" id="tabQr" type="button" onclick="setTab('qr')">Table QRs</button>
+          <button class="tab-btn" id="tabCalls" type="button" onclick="setTab('calls')">Call Logs</button>
+        </div>
+        <div id="filters" class="filter-row"></div>
+      </div>
+
+      <section id="paneOrders">
+        <div id="o" class="order-grid"></div>
+      </section>
+
+      <section id="paneMenu" style="display:none">
+        <div id="m" class="menu-admin-grid"></div>
+      </section>
+
+      <section id="paneQr" style="display:none">
+        <div class="qr-header">
+          <p class="muted" style="margin:0">Print and place one QR stand on each dining table.</p>
+          <button class="neu-btn neu-btn-primary" type="button" onclick="window.print()">🖨 Print QR Sheet</button>
+        </div>
+        <div id="q" class="qr-grid"></div>
+      </section>
+
+      <section id="paneCalls" style="display:none">
+        <div class="calls-card neu-out">
+          <p class="muted" style="margin:0 0 10px;font-size:13px">Voice call metadata only — no audio is stored.</p>
+          <div id="callsBody"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let K = localStorage.k || "", orders = [], activeTab = "orders", statusFilter = "ALL";
+    const DISH_PHOTOS = {
+      "Masala Dosa": "/images/masala-dosa.jpg",
+      "Idli (3)": "/images/idli.jpg",
+      "Ghee Pongal": "/images/ghee-pongal.jpg",
+      "Medu Vada": "/images/medu-vada.jpg",
+      "Veg Meals": "/images/veg-meals.jpg",
+      "Chicken Biryani": "/images/chicken-biryani.webp",
+      "Filter Coffee": "/images/filter-coffee.jpg",
+      "Masala Tea": "/images/masala-tea.jpg",
+      "Rose Milk": "/images/rose-milk.jpg"
+    };
+    let sk = null, cancelConfirmId = null, knownOrderIds = new Set(), initialLoadDone = false;
+    let soundOn = localStorage.soundOn !== "0", audioCtx = null, helpList = [];
+
+    const $ = id => document.getElementById(id);
+    const H = () => ({ "X-Admin-Key": K });
+    const rs = p => "₹" + (p / 100).toFixed(0);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+    function unlockAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+
+    function playChime(kind) {
+      if (!soundOn) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const notes = kind === "help" ? [880, 660, 880] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t0 = audioCtx.currentTime + idx * 0.14;
+          osc.type = kind === "help" ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.25);
+        });
+      } catch (_) {}
+    }
+
+    function updateSoundBtn() {
+      $("soundBtn").textContent = soundOn ? "🔊 Sound On" : "🔇 Sound Off";
+    }
+    updateSoundBtn();
+    $("soundBtn").onclick = () => {
+      soundOn = !soundOn;
+      localStorage.soundOn = soundOn ? "1" : "0";
+      if (soundOn) { unlockAudio(); playChime("order"); }
+      updateSoundBtn();
+    };
+
+    function applyTheme(th) {
+      if (th === "dark" || th === "light") { document.documentElement.setAttribute("data-theme", th); localStorage.theme = th; }
+      else { document.documentElement.removeAttribute("data-theme"); localStorage.removeItem("theme"); }
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme:dark)").matches);
+      $("themeBtn").textContent = isDark ? "☀" : "🌙";
+    }
+    applyTheme(localStorage.theme);
+    $("themeBtn").onclick = () => {
+      const curDark = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme:dark)").matches);
+      applyTheme(curDark ? "light" : "dark");
+    };
+
+    function ago(iso) {
+      if (!iso) return "";
+      const ts = Date.parse(iso.endsWith("Z") ? iso : iso + "Z");
+      if (isNaN(ts)) return "";
+      const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (mins < 1) return "just now";
+      if (mins < 60) return mins + "m ago";
+      return Math.floor(mins / 60) + "h " + (mins % 60) + "m";
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      $("tabOrders").classList.toggle("active", tab === "orders");
+      $("tabMenu").classList.toggle("active", tab === "menu");
+      $("tabQr").classList.toggle("active", tab === "qr");
+      $("tabCalls").classList.toggle("active", tab === "calls");
+      $("paneOrders").style.display = tab === "orders" ? "block" : "none";
+      $("paneMenu").style.display = tab === "menu" ? "block" : "none";
+      $("paneQr").style.display = tab === "qr" ? "block" : "none";
+      $("paneCalls").style.display = tab === "calls" ? "block" : "none";
+      $("filters").style.display = tab === "orders" ? "flex" : "none";
+      if (tab === "calls") loadCalls();
+    }
+
+    function setFilter(f) { statusFilter = f; renderOrders(); }
+
+    function renderHelpAlerts() {
+      $("helpAlerts").innerHTML = helpList.map((h, idx) => `
+        <div class="help-banner neu-out">
+          <div>
+            <strong>🔔 Staff Help Requested — Table ${esc(h.table)}</strong>
+            <div class="muted" style="font-size:13px">${esc(h.reason || "Customer requested assistance")} · ${esc(h.source || "WEB")} · ${ago(h.created)}</div>
+          </div>
+          <button type="button" class="neu-btn neu-btn-primary" onclick="dismissHelp(${idx})">Acknowledge</button>
+        </div>
+      `).join("");
+    }
+    function dismissHelp(idx) { helpList.splice(idx, 1); renderHelpAlerts(); }
+
+    function paymentLabel(o) {
+      if (o.payment_status === "PAID") return { text: "PAID", cls: "badge-ok" };
+      if (o.payment_method === "COUNTER") return { text: "PAY AT COUNTER", cls: "badge-warn" };
+      return { text: "AWAITING ONLINE", cls: "badge-danger" };
+    }
+
+    function renderOrders() {
+      const counts = { ALL: orders.length, NEW: 0, PREPARING: 0, READY: 0 };
+      orders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+
+      $("filters").innerHTML = ["ALL", "NEW", "PREPARING", "READY"].map(f =>
+        `<button type="button" class="neu-chip ${statusFilter === f ? "active" : ""}" onclick="setFilter('${f}')">${f === "ALL" ? "All" : f} (${counts[f]})</button>`
+      ).join("");
+
+      const visible = statusFilter === "ALL" ? orders : orders.filter(o => o.status === statusFilter);
+      if (!visible.length) {
+        $("o").innerHTML = `<div class="neu-out empty-board" style="grid-column:1/-1">
+          <div style="font-size:32px;margin-bottom:8px">☕</div>
+          <strong>No ${statusFilter === "ALL" ? "active" : statusFilter.toLowerCase()} orders</strong>
+          <p class="muted" style="margin:6px 0 0">New table and voice orders appear here automatically.</p>
+        </div>`;
+        return;
+      }
+
+      $("o").innerHTML = visible.map(o => {
+        const isVoice = o.source === "VOICE";
+        const badgeCls = o.status === "NEW" ? "badge-danger" : o.status === "PREPARING" ? "badge-warn" : "badge-ok";
+        const pay = paymentLabel(o);
+        const nextBtn = o.status === "NEW"
+          ? `<button type="button" class="neu-btn neu-btn-primary" onclick="st(${o.id},'PREPARING')">Start Cooking</button>`
+          : o.status === "PREPARING"
+          ? `<button type="button" class="neu-btn neu-btn-primary" onclick="st(${o.id},'READY')">Mark Ready</button>`
+          : o.status === "READY"
+          ? `<button type="button" class="neu-btn neu-btn-ok" onclick="st(${o.id},'SERVED')">Mark Served</button>`
+          : "";
+
+        const cancelBtn = cancelConfirmId === o.id
+          ? `<button type="button" class="neu-btn neu-btn-danger" onclick="st(${o.id},'CANCELLED')">Confirm Cancel</button>
+             <button type="button" class="neu-btn" onclick="cancelConfirmId=null;renderOrders()">Keep</button>`
+          : `<button type="button" class="neu-btn neu-btn-danger" onclick="cancelConfirmId=${o.id};renderOrders()">Cancel</button>`;
+
+        return `<article class="ticket neu-out ${esc(o.status)} ${isVoice ? "voice" : ""}">
+          <div class="ticket-head">
+            <div>
+              <div class="ticket-id">#${o.id} · Table ${esc(o.table)}</div>
+              <div class="ticket-meta">
+                <span class="badge ${badgeCls}">${esc(o.status)}</span>
+                <span class="badge ${isVoice ? "badge-voice" : "badge-muted"}">${isVoice ? "🎙️ VOICE" : "WEB"}</span>
+                <span class="badge ${pay.cls}">${esc(pay.text)}</span>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <strong>${rs(o.total)}</strong>
+              <div class="muted" style="font-size:11.5px">${ago(o.created)}</div>
+            </div>
+          </div>
+
+          <ul class="ticket-items neu-in-sm">
+            ${o.items.map(i => `<li>
+              <span><strong>${i.qty} ×</strong> ${esc(i.name)}${i.note ? `<span class="item-note">Note: ${esc(i.note)}</span>` : ""}</span>
+              <span class="muted">${rs(i.qty * i.unit)}</span>
+            </li>`).join("")}
+          </ul>
+
+          <div class="ticket-actions">${nextBtn}${cancelBtn}</div>
+        </article>`;
+      }).join("");
+    }
+
+    function showAuth(msg = "") {
+      if (sk) { sk.close(); sk = null; }
+      $("app").style.display = "none";
+      $("login").style.display = "block";
+      const err = $("loginErr");
+      if (msg) { err.textContent = msg; err.style.display = "block"; }
+      else err.style.display = "none";
+    }
+
+    async function load(fromLogin = false) {
+      if (!K) { showAuth(); return false; }
+      const r = await fetch("/api/admin/orders", { headers: H() });
+      if (!r.ok) {
+        showAuth(fromLogin ? "Invalid admin key. Please check and try again." : "");
+        return false;
+      }
+      $("login").style.display = "none";
+      $("app").style.display = "block";
+      const nextOrders = await r.json();
+      const hasNewOrder = initialLoadDone && nextOrders.some(o => !knownOrderIds.has(o.id));
+      orders = nextOrders;
+      knownOrderIds = new Set(orders.map(o => o.id));
+      initialLoadDone = true;
+      if (hasNewOrder) playChime("order");
+      renderOrders();
+      return true;
+    }
+
+    async function st(id, s) {
+      cancelConfirmId = null;
+      await fetch(`/api/admin/orders/${id}?status=${encodeURIComponent(s)}`, { method: "PATCH", headers: H() });
+      load();
+    }
+
+    async function saveMenuMeta(id, priceId, imgId, btn) {
+      const rupees = parseFloat($(priceId).value);
+      if (isNaN(rupees) || rupees < 0) return;
+      const paise = Math.round(rupees * 100);
+      const imgUrl = $(imgId).value.trim();
+      btn.disabled = true;
+      await fetch(`/api/admin/menu/${id}?price=${paise}&image_url=${encodeURIComponent(imgUrl)}`, { method: "PATCH", headers: H() });
+      btn.textContent = "Saved";
+      setTimeout(() => { btn.disabled = false; btn.textContent = "Save"; adm(); }, 900);
+    }
+
+    async function adm() {
+      if (!K) return;
+      const r = await fetch("/api/admin/menu", { headers: H() });
+      if (!r.ok) return;
+      const m = await r.json();
+      $("m").innerHTML = m.map(i => {
+        const imgSrc = i.image_url || DISH_PHOTOS[i.name] || "";
+        return `
+        <div class="menu-row-card neu-out">
+          <div class="admin-dish-left">
+            <div class="admin-thumb">${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(i.name)}" onerror="this.parentElement.textContent='🍽️'">` : "🍽️"}</div>
+            <div style="min-width:0">
+              <strong>${esc(i.name)}</strong>
+              <div class="price-edit">
+                <span class="muted">₹</span>
+                <input id="p_${i.id}" class="neu-input" type="number" min="0" step="1" value="${(i.price / 100).toFixed(0)}">
+                <input id="img_${i.id}" class="neu-input" type="text" placeholder="/images/dish.jpg" value="${esc(imgSrc)}">
+                <button type="button" class="neu-btn" style="padding:5px 10px;font-size:12.5px" onclick="saveMenuMeta(${i.id},'p_${i.id}','img_${i.id}',this)">Save</button>
+              </div>
+            </div>
+          </div>
+          <label class="neu-switch" title="Toggle availability">
+            <input type="checkbox" ${i.available ? "checked" : ""} onchange="fetch('/api/admin/menu/${i.id}?available='+this.checked,{method:'PATCH',headers:H()})">
+            <span class="neu-switch-track"></span>
+            <span class="neu-switch-thumb"></span>
+          </label>
+        </div>
+      `; }).join("");
+
+      const t = await (await fetch("/api/admin/tables", { headers: H() })).json();
+      $("q").innerHTML = t.map(x => `
+        <div class="qr-card neu-out">
+          <strong style="font-size:17px">Table ${esc(x.label)}</strong>
+          <div class="qr-frame"><img alt="QR ${esc(x.label)}" src="${esc(x.qr)}?k=${encodeURIComponent(K)}"></div>
+          <button type="button" class="neu-btn no-print" style="font-size:12.5px;width:100%" onclick="navigator.clipboard?.writeText('${esc(x.url)}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Table URL',1200)">Copy Table URL</button>
+        </div>
+      `).join("");
+    }
+
+    async function loadCalls() {
+      if (!K) return;
+      const r = await fetch("/api/admin/calls", { headers: H() });
+      if (!r.ok) return;
+      const rows = await r.json();
+      $("callsBody").innerHTML = rows.length ? `
+        <table class="calls-tbl">
+          <thead><tr><th>Session</th><th>Lang</th><th>Started</th><th>Ended</th><th>Order</th><th>Outcome</th></tr></thead>
+          <tbody>${rows.map(c => `<tr>
+            <td><code>${esc(c.session_id)}</code></td>
+            <td>${esc(c.language)}</td>
+            <td>${ago(c.started_at)}</td>
+            <td>${c.ended_at ? ago(c.ended_at) : "Active"}</td>
+            <td>${c.order_id ? "#" + c.order_id : "—"}</td>
+            <td><span class="badge badge-muted">${esc(c.outcome)}</span></td>
+          </tr>`).join("")}</tbody>
+        </table>` : `<p class="muted" style="margin:0">No voice calls logged yet.</p>`;
+    }
+
+    function setWsState(live) {
+      const el = $("wsStatus");
+      el.classList.toggle("live", live);
+      el.innerHTML = `<span class="ws-dot"></span>${live ? "Live updates" : "Reconnecting…"}`;
+    }
+
+    function ws() {
+      if (!K) return;
+      if (sk) sk.close();
+      sk = new WebSocket((location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/ws/kitchen?k=" + encodeURIComponent(K));
+      sk.onopen = () => setWsState(true);
+      sk.onmessage = e => {
+        try {
+          const ev = JSON.parse(e.data);
+          if (ev.type === "staff_help") {
+            helpList.unshift(ev);
+            renderHelpAlerts();
+            playChime("help");
+            return;
+          }
+        } catch (_) {}
+        load();
+      };
+      sk.onclose = e => {
+        setWsState(false);
+        if (K && e.code !== 4401) setTimeout(ws, 3000);
+      };
+    }
+
+    async function go() {
+      unlockAudio();
+      K = localStorage.k = $("k").value.trim();
+      if (await load(true)) { adm(); ws(); }
+    }
+
+    function logout() {
+      K = "";
+      localStorage.removeItem("k");
+      $("k").value = "";
+      initialLoadDone = false;
+      knownOrderIds.clear();
+      showAuth();
+    }
+
+    (async () => {
+      if (await load(false)) { adm(); ws(); }
+      setInterval(() => { if (K) load(false); }, 15000);
+      setInterval(() => { if (K && activeTab === "orders" && orders.length) renderOrders(); }, 30000);
+    })();
+  </script>
+</body>
+</html>

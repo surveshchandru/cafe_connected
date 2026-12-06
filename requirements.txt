@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2
+httpx
+python-dotenv
+livekit-api
+qrcode[pil]
+livekit-agents[silero,turn-detector]~=1.2
